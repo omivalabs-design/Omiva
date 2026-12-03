@@ -203,6 +203,15 @@ export function createRepositories(db) {
     clearWebhookLogs: db.prepare(`
       DELETE FROM webhook_logs
     `),
+    hasRecentMessagingLog: db.prepare(`
+      SELECT 1 AS found FROM webhook_logs
+      WHERE sender_id = ?
+        AND lower(COALESCE(comment_text, '')) = lower(?)
+        AND event_type IN ('messages', 'messaging_postbacks')
+        AND status = 'success'
+        AND created_at >= datetime('now', ?)
+      LIMIT 1
+    `),
 
     insertPublishLog: db.prepare(`
       INSERT INTO publish_logs (folder_name, ig_user_id, status)
@@ -228,6 +237,17 @@ export function createRepositories(db) {
     `),
     getDataDeletionRequest: db.prepare(`
       SELECT * FROM data_deletion_requests WHERE confirmation_code = ? LIMIT 1
+    `),
+
+    upsertDmSession: db.prepare(`
+      INSERT INTO dm_sessions (igsid, rule_id, updated_at)
+      VALUES (?, ?, datetime('now'))
+      ON CONFLICT(igsid) DO UPDATE SET
+        rule_id = excluded.rule_id,
+        updated_at = datetime('now')
+    `),
+    getDmSession: db.prepare(`
+      SELECT * FROM dm_sessions WHERE igsid = ? LIMIT 1
     `),
   };
 
@@ -503,6 +523,16 @@ export function createRepositories(db) {
       clear() {
         return statements.clearWebhookLogs.run();
       },
+      hasRecentMessaging(senderId, messageText = '', windowSeconds = 25) {
+        if (!senderId) return false;
+        return Boolean(
+          statements.hasRecentMessagingLog.get(
+            String(senderId),
+            String(messageText || ''),
+            `-${Math.max(1, Number(windowSeconds) || 25)} seconds`
+          )
+        );
+      },
     },
 
     publishLogs: {
@@ -539,6 +569,17 @@ export function createRepositories(db) {
       },
       getByCode(code) {
         return statements.getDataDeletionRequest.get(code) || null;
+      },
+    },
+
+    dmSessions: {
+      set(igsid, ruleId) {
+        if (!igsid || !ruleId) return;
+        statements.upsertDmSession.run(String(igsid), Number(ruleId));
+      },
+      get(igsid) {
+        if (!igsid) return null;
+        return statements.getDmSession.get(String(igsid)) || null;
       },
     },
   };

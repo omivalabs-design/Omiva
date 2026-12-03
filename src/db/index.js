@@ -134,6 +134,12 @@ export function initDatabase(dbPath) {
       status TEXT NOT NULL,
       requested_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS dm_sessions (
+      igsid TEXT PRIMARY KEY,
+      rule_id INTEGER NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
   // Non-destructive migrations for databases created prior to Connected Workflows

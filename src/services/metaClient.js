@@ -330,6 +330,22 @@ export function createMetaClient({
     },
 
     /**
+     * Fetch recent Instagram DM conversations & latest messages (polling backstop).
+     */
+    async getConversations({ igUserId, accessToken, limit = 10 }) {
+      return graphRequest(`/${encodeURIComponent(igUserId)}/conversations`, {
+        method: 'GET',
+        accessToken,
+        params: {
+          platform: 'instagram',
+          fields:
+            'id,participants,messages.limit(5){id,from,to,message,created_time}',
+          limit,
+        },
+      });
+    },
+
+    /**
      * Query user profile & follow relationship after user consent is established.
      */
     async getUserFollowStatus(igsid, accessToken) {
@@ -352,36 +368,55 @@ export function createMetaClient({
     }) {
       const cleanUsername = String(businessUsername || '').replace(/^@/, '');
       const profileUrl = `https://www.instagram.com/${encodeURIComponent(cleanUsername)}/`;
-      return graphRequest(`/${encodeURIComponent(igUserId)}/messages`, {
-        method: 'POST',
-        accessToken,
-        body: {
-          recipient: { id: String(recipientIgsid) },
-          message: {
-            attachment: {
-              type: 'template',
-              payload: {
-                template_type: 'button',
-                text: `Please follow @${cleanUsername} first, then tap "I'm Following ✅" below to get your link!`,
-                buttons: [
-                  {
-                    type: 'web_url',
-                    url: profileUrl,
-                    title: `Follow @${cleanUsername}`.slice(0, 20),
-                  },
-                ],
+      const quickReplies = [
+        {
+          content_type: 'text',
+          title: "I'm Following ✅",
+          payload: `VERIFY_FOLLOW:${ruleId}`,
+        },
+      ];
+
+      try {
+        return await graphRequest(`/${encodeURIComponent(igUserId)}/messages`, {
+          method: 'POST',
+          accessToken,
+          body: {
+            recipient: { id: String(recipientIgsid) },
+            message: {
+              attachment: {
+                type: 'template',
+                payload: {
+                  template_type: 'button',
+                  text: `Please follow @${cleanUsername} first, then tap "I'm Following ✅" below to get your link!`,
+                  buttons: [
+                    {
+                      type: 'web_url',
+                      url: profileUrl,
+                      title: `Follow @${cleanUsername}`.slice(0, 20),
+                    },
+                  ],
+                },
+              },
+              quick_replies: quickReplies,
+            },
+          },
+        });
+      } catch (err) {
+        if (err instanceof MetaApiError && err.status === 400) {
+          return graphRequest(`/${encodeURIComponent(igUserId)}/messages`, {
+            method: 'POST',
+            accessToken,
+            body: {
+              recipient: { id: String(recipientIgsid) },
+              message: {
+                text: `Please follow @${cleanUsername} here:\n${profileUrl}\n\nOnce you've followed, tap "I'm Following ✅" below!`,
+                quick_replies: quickReplies,
               },
             },
-            quick_replies: [
-              {
-                content_type: 'text',
-                title: "I'm Following ✅",
-                payload: `VERIFY_FOLLOW:${ruleId}`,
-              },
-            ],
-          },
-        },
-      });
+          });
+        }
+        throw err;
+      }
     },
 
     /**
@@ -411,29 +446,41 @@ export function createMetaClient({
     }) {
       const safeTitle = String(buttonTitle || 'Open Link').trim().slice(0, 20) || 'Open Link';
       const bodyText = `${text}\n\n${url}`.slice(0, 640);
-      return graphRequest(`/${encodeURIComponent(igUserId)}/messages`, {
-        method: 'POST',
-        accessToken,
-        body: {
-          recipient: { id: String(recipientIgsid) },
-          message: {
-            attachment: {
-              type: 'template',
-              payload: {
-                template_type: 'button',
-                text: bodyText,
-                buttons: [
-                  {
-                    type: 'web_url',
-                    url: String(url),
-                    title: safeTitle,
-                  },
-                ],
+      try {
+        return await graphRequest(`/${encodeURIComponent(igUserId)}/messages`, {
+          method: 'POST',
+          accessToken,
+          body: {
+            recipient: { id: String(recipientIgsid) },
+            message: {
+              attachment: {
+                type: 'template',
+                payload: {
+                  template_type: 'button',
+                  text: bodyText,
+                  buttons: [
+                    {
+                      type: 'web_url',
+                      url: String(url),
+                      title: safeTitle,
+                    },
+                  ],
+                },
               },
             },
           },
-        },
-      });
+        });
+      } catch (err) {
+        if (err instanceof MetaApiError && err.status === 400) {
+          return this.sendDirectMessage({
+            igUserId,
+            recipientIgsid,
+            text: bodyText,
+            accessToken,
+          });
+        }
+        throw err;
+      }
     },
 
     /**

@@ -79,6 +79,35 @@ async function run() {
       body,
     });
 
+    if (parsedUrl.pathname.endsWith('/conversations')) {
+      return new Response(
+        JSON.stringify({
+          data: [
+            {
+              id: 'conv_polled_1',
+              messages: {
+                data: [
+                  {
+                    id: 'dm_polled_verify',
+                    from: { id: 'igsid_user_88', username: 'polled_tester' },
+                    message: "I'm Following ✅",
+                    created_time: new Date().toISOString(),
+                  },
+                  {
+                    id: 'dm_polled_consent',
+                    from: { id: 'igsid_user_88', username: 'polled_tester' },
+                    message: 'Grab Pack 👇',
+                    created_time: new Date(Date.now() - 5000).toISOString(),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200 }
+      );
+    }
+
     if (parsedUrl.pathname.endsWith('/comments')) {
       return new Response(
         JSON.stringify({
@@ -137,10 +166,13 @@ async function run() {
         { status: 200 }
       );
     }
-    if (parsedUrl.pathname === '/v26.0/igsid_user_42') {
+    if (
+      parsedUrl.pathname === '/v26.0/igsid_user_42' ||
+      parsedUrl.pathname === '/v26.0/igsid_user_88'
+    ) {
       return new Response(
         JSON.stringify({
-          id: 'igsid_user_42',
+          id: parsedUrl.pathname.split('/').pop(),
           username: 'commenter_alex',
           is_user_follow_business: mockIsFollowing,
         }),
@@ -552,19 +584,20 @@ async function run() {
       console.log('✓ 8. Paused workflow skipped & global exact-match rule fired');
     }
 
-    // 10. Comment Poller Backstop (catches missed Dev-mode comments, skips old & already-processed)
+    // 10. Comment & DM Poller Backstop (catches missed Dev-mode comments & DM quick-reply taps)
     {
+      mockIsFollowing = true;
       const pollRes = await services.commentPollerService.pollActiveComments();
       assert.equal(pollRes.checkedMedia, 1);
       assert.equal(pollRes.triggered, 1);
-      assert.equal(metaCalls.length, 13); // 1 GET /comments + 1 reply + 1 private reply
+      assert.equal(pollRes.dmTriggered, 2);
       assert.equal(metaCalls[11].pathname, '/v26.0/comment_polled_new/replies');
 
-      // Second poll immediately after must trigger 0 (already in processed_events)
+      // Second poll immediately after must trigger 0 comments and 0 DMs (already in processed_events)
       const pollRes2 = await services.commentPollerService.pollActiveComments();
       assert.equal(pollRes2.triggered, 0);
-      assert.equal(metaCalls.length, 14); // only 1 GET /comments
-      console.log('✓ 10. Comment Poller backstop caught missed comment & skipped old/duplicate ones');
+      assert.equal(pollRes2.dmTriggered, 0);
+      console.log('✓ 10. Comment & DM Poller backstop caught missed comment + quick-reply taps cleanly');
     }
 
     // 9. Data Deletion callback

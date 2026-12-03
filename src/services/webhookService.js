@@ -176,6 +176,9 @@ export function createWebhookService({ config, repos, metaClient }) {
       });
 
       repos.rules.recordCommentMatch(rule.id);
+      if (fromId) {
+        repos.dmSessions.set(fromId, rule.id);
+      }
 
       repos.webhookLogs.add({
         event_type: 'comments',
@@ -300,6 +303,7 @@ export function createWebhookService({ config, repos, metaClient }) {
     if (intent === 'GET_LINK') {
       repos.rules.recordConsentTap(rule.id);
     }
+    repos.dmSessions.set(senderId, rule.id);
 
     try {
       let senderUsername = null;

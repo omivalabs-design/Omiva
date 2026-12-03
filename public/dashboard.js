@@ -685,10 +685,10 @@ function setupEventListeners() {
       });
       await Promise.all([loadLogs(), loadMediaAndRules()]);
       if (res.errors?.length) {
-        showBanner(`Comment check had errors: ${res.errors[0].error}`, 'error');
+        showBanner(`Check had errors: ${res.errors[0].error}`, 'error');
       } else {
         showBanner(
-          `Checked ${res.checkedMedia ?? 0} post(s): triggered ${res.triggered ?? 0} new matching comment(s).`
+          `Checked ${res.checkedMedia ?? 0} post(s) & DM threads: triggered ${res.triggered ?? 0} comment(s), ${res.dmTriggered ?? 0} DM tap(s).`
         );
       }
     } catch (err) {
