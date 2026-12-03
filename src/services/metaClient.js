@@ -358,7 +358,8 @@ export function createMetaClient({
 
     /**
      * Send a friendly DM asking the user to follow (and optionally join Telegram),
-     * with a Profile redirect button, optional Telegram button, and "I'm Following ✅" quick reply.
+     * using text + clickable links + "I'm Following ✅" quick reply
+     * (compatible across Instagram Mobile & Web, avoiding unsupported Messenger button templates).
      */
     async sendFollowPromptDm({
       igUserId,
@@ -374,70 +375,27 @@ export function createMetaClient({
       const greeting = recipientUsername ? `Hey @${recipientUsername}! 💛` : 'Hey there! 💛';
       const cleanTgUrl = String(telegramUrl || '').trim();
 
-      const buttons = [
-        {
-          type: 'web_url',
-          url: profileUrl,
-          title: `Follow @${cleanUsername}`.slice(0, 20),
-        },
-      ];
+      const ctaText = cleanTgUrl
+        ? `${greeting} Before I unlock your link, please complete these 2 quick steps:\n\n1️⃣ Follow @${cleanUsername} 👉 ${profileUrl}\n2️⃣ Join our Telegram community 👉 ${cleanTgUrl}\n\nOnce done, tap "I'm Following ✅" below!`
+        : `${greeting} Quick step before I unlock your link — follow @${cleanUsername} here 👉 ${profileUrl}\n(And join our Telegram community via our bio for bonus drops!)\n\nOnce done, tap "I'm Following ✅" below!`;
 
-      let ctaText = `${greeting} Quick step before I unlock your link — follow @${cleanUsername} (and check out our Telegram channel in bio for bonus updates!).\n\nOnce done, tap "I'm Following ✅" below!`;
-      if (cleanTgUrl) {
-        buttons.push({
-          type: 'web_url',
-          url: cleanTgUrl,
-          title: 'Join Telegram ✈️',
-        });
-        ctaText = `${greeting} Before I unlock your link, please:\n1️⃣ Follow @${cleanUsername}\n2️⃣ Join our Telegram community for bonus drops & updates\n\nOnce you're in, tap "I'm Following ✅" below!`;
-      }
-
-      const quickReplies = [
-        {
-          content_type: 'text',
-          title: "I'm Following ✅",
-          payload: `VERIFY_FOLLOW:${ruleId}`,
-        },
-      ];
-
-      try {
-        return await graphRequest(`/${encodeURIComponent(igUserId)}/messages`, {
-          method: 'POST',
-          accessToken,
-          body: {
-            recipient: { id: String(recipientIgsid) },
-            message: {
-              attachment: {
-                type: 'template',
-                payload: {
-                  template_type: 'button',
-                  text: ctaText,
-                  buttons,
-                },
+      return graphRequest(`/${encodeURIComponent(igUserId)}/messages`, {
+        method: 'POST',
+        accessToken,
+        body: {
+          recipient: { id: String(recipientIgsid) },
+          message: {
+            text: ctaText,
+            quick_replies: [
+              {
+                content_type: 'text',
+                title: "I'm Following ✅",
+                payload: `VERIFY_FOLLOW:${ruleId}`,
               },
-              quick_replies: quickReplies,
-            },
+            ],
           },
-        });
-      } catch (err) {
-        if (err instanceof MetaApiError && err.status === 400) {
-          const fallbackText = cleanTgUrl
-            ? `${greeting} Quick step before I unlock your link:\n• Follow @${cleanUsername}: ${profileUrl}\n• Join Telegram: ${cleanTgUrl}\n\nTap "I'm Following ✅" below once done!`
-            : `${greeting} Please follow @${cleanUsername} here:\n${profileUrl}\n\nTap "I'm Following ✅" below once done!`;
-          return graphRequest(`/${encodeURIComponent(igUserId)}/messages`, {
-            method: 'POST',
-            accessToken,
-            body: {
-              recipient: { id: String(recipientIgsid) },
-              message: {
-                text: fallbackText,
-                quick_replies: quickReplies,
-              },
-            },
-          });
-        }
-        throw err;
-      }
+        },
+      });
     },
 
     /**
@@ -455,7 +413,7 @@ export function createMetaClient({
     },
 
     /**
-     * Send a final DM containing a clickable web_url CTA button + fallback link text.
+     * Send the final DM with a clear CTA label and clickable URL.
      */
     async sendLinkCtaDm({
       igUserId,
@@ -466,42 +424,13 @@ export function createMetaClient({
       accessToken,
     }) {
       const safeTitle = String(buttonTitle || 'Open Link').trim().slice(0, 20) || 'Open Link';
-      const bodyText = `${text}\n\n${url}`.slice(0, 640);
-      try {
-        return await graphRequest(`/${encodeURIComponent(igUserId)}/messages`, {
-          method: 'POST',
-          accessToken,
-          body: {
-            recipient: { id: String(recipientIgsid) },
-            message: {
-              attachment: {
-                type: 'template',
-                payload: {
-                  template_type: 'button',
-                  text: bodyText,
-                  buttons: [
-                    {
-                      type: 'web_url',
-                      url: String(url),
-                      title: safeTitle,
-                    },
-                  ],
-                },
-              },
-            },
-          },
-        });
-      } catch (err) {
-        if (err instanceof MetaApiError && err.status === 400) {
-          return this.sendDirectMessage({
-            igUserId,
-            recipientIgsid,
-            text: bodyText,
-            accessToken,
-          });
-        }
-        throw err;
-      }
+      const bodyText = `${text}\n\n🔗 ${safeTitle}: ${url}`.slice(0, 1000);
+      return this.sendDirectMessage({
+        igUserId,
+        recipientIgsid,
+        text: bodyText,
+        accessToken,
+      });
     },
 
     /**

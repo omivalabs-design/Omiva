@@ -433,16 +433,15 @@ async function run() {
 
       assert.equal(metaCalls.length, 6);
       assert.equal(metaCalls[4].pathname, '/v26.0/igsid_user_42');
-      const followAttachment = metaCalls[5].body.message.attachment.payload;
-      assert.equal(followAttachment.buttons.length, 2);
-      assert.equal(followAttachment.buttons[0].url, 'https://www.instagram.com/demo_creator/');
-      assert.equal(followAttachment.buttons[1].url, 'https://t.me/demo_channel');
-      assert.equal(followAttachment.buttons[1].title, 'Join Telegram ✈️');
+      const followMsg = metaCalls[5].body.message;
+      assert.match(followMsg.text, /https:\/\/www\.instagram\.com\/demo_creator\//);
+      assert.match(followMsg.text, /https:\/\/t\.me\/demo_channel/);
       assert.equal(
-        metaCalls[5].body.message.quick_replies[0].payload,
+        followMsg.quick_replies[0].payload,
         `VERIFY_FOLLOW:${postRule.id}`
       );
-      console.log('✓ 5. GET_LINK checked follow status (false) and sent Follow + Telegram CTA');
+      assert.equal(followMsg.quick_replies[0].title, "I'm Following ✅");
+      console.log('✓ 5. GET_LINK checked follow status (false) and sent Follow + Telegram CTA + quick reply');
     }
 
     // 6. Duplicate mid_in_001 ignored
@@ -498,15 +497,8 @@ async function run() {
 
       assert.equal(metaCalls.length, 8);
       const ctaMsg = metaCalls[7].body.message;
-      assert.equal(ctaMsg.attachment.type, 'template');
-      assert.equal(ctaMsg.attachment.payload.template_type, 'button');
-      assert.match(ctaMsg.attachment.payload.text, /Hey @commenter_alex! 🎉 Awesome, you're verified!/);
-      assert.equal(ctaMsg.attachment.payload.buttons[0].type, 'web_url');
-      assert.equal(ctaMsg.attachment.payload.buttons[0].title, 'Download Pack');
-      assert.equal(
-        ctaMsg.attachment.payload.buttons[0].url,
-        'https://example.com/post-link'
-      );
+      assert.match(ctaMsg.text, /Hey @commenter_alex! 🎉 Awesome, you're verified!/);
+      assert.match(ctaMsg.text, /Download Pack: https:\/\/example\.com\/post-link/);
 
       // Verify funnel counters on postRule
       const updatedRule = repos.rules.getById(postRule.id);
