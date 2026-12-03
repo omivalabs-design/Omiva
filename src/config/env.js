@@ -95,6 +95,11 @@ export function loadConfig() {
     ),
     publishTimeIst: process.env.PUBLISH_TIME_IST || '18:30',
     enableCron: parseBool(process.env.ENABLE_CRON, true),
+    enableCommentPoller: parseBool(process.env.ENABLE_COMMENT_POLLER, true),
+    commentPollIntervalSeconds: parseIntSafe(
+      process.env.COMMENT_POLL_INTERVAL_SECONDS,
+      20
+    ),
     hostMode: (process.env.HOST_MODE || 'self').toLowerCase(),
     tempMediaTtlSeconds: parseIntSafe(process.env.TEMP_MEDIA_TTL_SECONDS, 900),
     r2: {

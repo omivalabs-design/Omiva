@@ -275,6 +275,20 @@ export function createMetaClient({
     },
 
     /**
+     * Fetch recent comments on a specific Instagram Post/Reel (polling backstop).
+     */
+    async getMediaComments({ mediaId, accessToken, limit = 15 }) {
+      return graphRequest(`/${encodeURIComponent(mediaId)}/comments`, {
+        method: 'GET',
+        accessToken,
+        params: {
+          fields: 'id,text,username,from,timestamp',
+          limit,
+        },
+      });
+    },
+
+    /**
      * Post a public reply to an Instagram comment.
      */
     async replyToComment(commentId, message, accessToken) {

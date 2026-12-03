@@ -79,6 +79,34 @@ async function run() {
       body,
     });
 
+    if (parsedUrl.pathname.endsWith('/comments')) {
+      return new Response(
+        JSON.stringify({
+          data: [
+            {
+              id: 'comment_polled_new',
+              text: 'RESOURCE',
+              timestamp: new Date().toISOString(),
+              from: { id: 'igsid_user_88', username: 'polled_tester' },
+            },
+            {
+              id: 'comment_polled_old',
+              text: 'RESOURCE',
+              timestamp: '2025-01-01T00:00:00+0000',
+              from: { id: 'igsid_user_87', username: 'old_commenter' },
+            },
+            {
+              id: 'comment_001',
+              text: 'RESOURCE',
+              timestamp: new Date().toISOString(),
+              from: { id: 'igsid_user_42', username: 'commenter_alex' },
+            },
+          ],
+        }),
+        { status: 200 }
+      );
+    }
+
     if (parsedUrl.pathname.endsWith('/media')) {
       return new Response(
         JSON.stringify({
@@ -522,6 +550,21 @@ async function run() {
         `GET_LINK:${globalRule.id}`
       );
       console.log('✓ 8. Paused workflow skipped & global exact-match rule fired');
+    }
+
+    // 10. Comment Poller Backstop (catches missed Dev-mode comments, skips old & already-processed)
+    {
+      const pollRes = await services.commentPollerService.pollActiveComments();
+      assert.equal(pollRes.checkedMedia, 1);
+      assert.equal(pollRes.triggered, 1);
+      assert.equal(metaCalls.length, 13); // 1 GET /comments + 1 reply + 1 private reply
+      assert.equal(metaCalls[11].pathname, '/v26.0/comment_polled_new/replies');
+
+      // Second poll immediately after must trigger 0 (already in processed_events)
+      const pollRes2 = await services.commentPollerService.pollActiveComments();
+      assert.equal(pollRes2.triggered, 0);
+      assert.equal(metaCalls.length, 14); // only 1 GET /comments
+      console.log('✓ 10. Comment Poller backstop caught missed comment & skipped old/duplicate ones');
     }
 
     // 9. Data Deletion callback

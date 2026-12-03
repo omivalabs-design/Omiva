@@ -282,6 +282,7 @@ export function renderDashboardPage(config, account) {
             <input id="autoRefreshToggle" type="checkbox" checked />
             Auto-refresh
           </label>
+          <button id="pollCommentsBtn" class="btn btn-primary btn-sm">Check Comments Now</button>
           <button id="refreshLogsBtn" class="btn btn-sm">Refresh</button>
           <button id="clearLogsBtn" class="btn btn-sm">Clear</button>
         </div>

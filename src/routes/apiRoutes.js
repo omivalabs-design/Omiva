@@ -10,6 +10,7 @@ export function createApiRoutes({
   repos,
   oauthService,
   mediaSyncService,
+  commentPollerService,
   reelPublisherService,
   requireAuth,
 }) {
@@ -216,6 +217,19 @@ export function createApiRoutes({
       if (result.status === 'not_found') {
         return res.status(404).json(result);
       }
+      return res.json(result);
+    } catch (err) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  // --- Manual Comment Poll Backstop ---
+  router.post('/comments/poll', async (req, res) => {
+    try {
+      const ignoreCreatedAtCutoff = Boolean(req.body?.ignoreCutoff);
+      const result = await commentPollerService.pollActiveComments({
+        ignoreCreatedAtCutoff,
+      });
       return res.json(result);
     } catch (err) {
       return res.status(500).json({ error: err.message });

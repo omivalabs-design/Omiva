@@ -674,6 +674,30 @@ function setupEventListeners() {
 
   document.getElementById('logRuleFilter').addEventListener('change', loadLogs);
   document.getElementById('logStatusFilter').addEventListener('change', loadLogs);
+  document.getElementById('pollCommentsBtn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.textContent = 'Checking...';
+    try {
+      const res = await apiFetch('/api/comments/poll', {
+        method: 'POST',
+        body: JSON.stringify({ ignoreCutoff: false }),
+      });
+      await Promise.all([loadLogs(), loadMediaAndRules()]);
+      if (res.errors?.length) {
+        showBanner(`Comment check had errors: ${res.errors[0].error}`, 'error');
+      } else {
+        showBanner(
+          `Checked ${res.checkedMedia ?? 0} post(s): triggered ${res.triggered ?? 0} new matching comment(s).`
+        );
+      }
+    } catch (err) {
+      showBanner(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Check Comments Now';
+    }
+  });
   document.getElementById('refreshLogsBtn').addEventListener('click', loadLogs);
   document.getElementById('clearLogsBtn').addEventListener('click', async () => {
     await apiFetch('/api/logs', { method: 'DELETE' });

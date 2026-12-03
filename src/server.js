@@ -9,6 +9,7 @@ if (config.enableCron) {
     config,
     oauthService: services.oauthService,
     reelPublisherService: services.reelPublisherService,
+    commentPollerService: services.commentPollerService,
   });
 }
 

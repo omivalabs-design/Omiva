@@ -19,6 +19,10 @@ services:
         value: "18:30"
       - key: ENABLE_CRON
         value: "true"
+      - key: ENABLE_COMMENT_POLLER
+        value: "true"
+      - key: COMMENT_POLL_INTERVAL_SECONDS
+        value: "20"
       - key: PUBLIC_BASE_URL
         sync: false
       - key: INSTAGRAM_REDIRECT_URI

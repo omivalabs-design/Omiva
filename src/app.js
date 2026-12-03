@@ -11,6 +11,7 @@ import { createComplianceRoutes } from './routes/complianceRoutes.js';
 import { createMediaRoutes } from './routes/mediaRoutes.js';
 import { createPageRoutes } from './routes/pageRoutes.js';
 import { createWebhookRoutes } from './routes/webhookRoutes.js';
+import { createCommentPollerService } from './services/commentPollerService.js';
 import { createMediaHostService } from './services/mediaHostService.js';
 import { createMediaSyncService } from './services/mediaSyncService.js';
 import { createMetaClient } from './services/metaClient.js';
@@ -43,6 +44,11 @@ export function createApp(overrides = {}) {
     mediaSyncService,
   });
   const webhookService = createWebhookService({ config, repos, metaClient });
+  const commentPollerService = createCommentPollerService({
+    repos,
+    metaClient,
+    webhookService,
+  });
   const mediaHostService = createMediaHostService({ config });
   const reelPublisherService = createReelPublisherService({
     config,
@@ -107,6 +113,7 @@ export function createApp(overrides = {}) {
       repos,
       oauthService,
       mediaSyncService,
+      commentPollerService,
       reelPublisherService,
       requireAuth,
     })
@@ -129,6 +136,7 @@ export function createApp(overrides = {}) {
       mediaSyncService,
       oauthService,
       webhookService,
+      commentPollerService,
       mediaHostService,
       reelPublisherService,
     },

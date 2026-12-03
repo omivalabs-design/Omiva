@@ -181,6 +181,9 @@ export function createRepositories(db) {
       INSERT OR IGNORE INTO processed_events (event_key, event_type)
       VALUES (?, ?)
     `),
+    hasProcessedEvent: db.prepare(`
+      SELECT 1 AS found FROM processed_events WHERE event_key = ? LIMIT 1
+    `),
     releaseProcessedEvent: db.prepare(`
       DELETE FROM processed_events WHERE event_key = ?
     `),
@@ -444,6 +447,9 @@ export function createRepositories(db) {
     },
 
     idempotency: {
+      has(eventKey) {
+        return Boolean(statements.hasProcessedEvent.get(eventKey));
+      },
       claim(eventKey, eventType) {
         const info = statements.claimProcessedEvent.run(eventKey, eventType);
         return info.changes > 0;
