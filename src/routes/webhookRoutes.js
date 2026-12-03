@@ -34,10 +34,18 @@ export function createWebhookRoutes({ config, webhookService }) {
   router.post('/', (req, res) => {
     const signature = req.get('x-hub-signature-256');
     if (!webhookService.verifySignature(req.rawBody, signature)) {
+      console.warn('[Webhook] Rejected POST with invalid X-Hub-Signature-256');
       return res.status(401).json({ error: 'Invalid X-Hub-Signature-256' });
     }
 
     const payload = req.body;
+    console.log(
+      '[Webhook] Accepted POST:',
+      JSON.stringify({
+        object: payload?.object,
+        entries: Array.isArray(payload?.entry) ? payload.entry.length : 0,
+      })
+    );
     res.status(200).send('EVENT_RECEIVED');
 
     setImmediate(() => {

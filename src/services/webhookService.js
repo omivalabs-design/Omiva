@@ -64,7 +64,8 @@ export function createWebhookService({ config, repos, metaClient }) {
    * Sends a deterministic public reply + Private Reply DM with Quick Reply `GET_LINK:<rule_id>`.
    */
   async function handleCommentEvent(entryId, value) {
-    const commentId = value?.id ? String(value.id) : null;
+    const rawCommentId = value?.id || value?.comment_id;
+    const commentId = rawCommentId ? String(rawCommentId) : null;
     const commentText = value?.text ? String(value.text) : '';
     const mediaId = value?.media?.id ? String(value.media.id) : null;
     const fromId = value?.from?.id ? String(value.from.id) : null;

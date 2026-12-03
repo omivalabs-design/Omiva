@@ -86,6 +86,15 @@ export function createOAuthService({ config, repos, metaClient, mediaSyncService
         last_refreshed_at: now,
       });
 
+      metaClient
+        .subscribeAppToWebhooks({
+          igUserId: savedAccount.ig_user_id,
+          accessToken: savedAccount.access_token,
+        })
+        .catch((err) => {
+          console.warn('[OAuth webhook subscribe warning]', err.message);
+        });
+
       if (mediaSyncService) {
         mediaSyncService.syncAccountMedia(savedAccount).catch((err) => {
           console.warn('[OAuth media pre-sync warning]', err.message);

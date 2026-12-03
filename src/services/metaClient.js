@@ -176,6 +176,19 @@ export function createMetaClient({
     },
 
     /**
+     * Subscribe an Instagram account to app webhooks (comments, messages, messaging_postbacks).
+     */
+    async subscribeAppToWebhooks({ igUserId, accessToken }) {
+      return graphRequest(`/${encodeURIComponent(igUserId)}/subscribed_apps`, {
+        method: 'POST',
+        accessToken,
+        params: {
+          subscribed_fields: 'comments,messages,messaging_postbacks',
+        },
+      });
+    },
+
+    /**
      * Instagram Login: Exchange OAuth authorization code for a short-lived token.
      */
     async exchangeCodeForShortToken(code) {

@@ -449,7 +449,10 @@ async function loadLogs() {
         <td>${l.sender_username ? `@${esc(l.sender_username)}` : esc(l.sender_id || '—')}</td>
         <td>${esc(l.comment_text || '—')}</td>
         <td>${followBadge(l.follow_status)}</td>
-        <td><code>${esc(l.action_taken)}</code>${l.matched_rule_id ? ` <span class="muted">(Workflow #${l.matched_rule_id})</span>` : ''}</td>
+        <td>
+          <code>${esc(l.action_taken)}</code>${l.matched_rule_id ? ` <span class="muted">(Workflow #${l.matched_rule_id})</span>` : ''}
+          ${l.details_json ? `<div class="muted" style="font-size:0.75rem;margin-top:3px;word-break:break-word;">${esc(l.details_json)}</div>` : ''}
+        </td>
         <td>${statusBadge(l.status)}</td>
       </tr>
     `
