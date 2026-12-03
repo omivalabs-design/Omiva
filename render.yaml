@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: instaflow-automation-suite
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTH_MODE
+        value: unified
+      - key: GRAPH_API_VERSION
+        value: v26.0
+      - key: HOST_MODE
+        value: self
+      - key: PUBLISH_TIME_IST
+        value: "18:30"
+      - key: ENABLE_CRON
+        value: "true"
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: INSTAGRAM_REDIRECT_URI
+        sync: false
+      - key: META_APP_ID
+        sync: false
+      - key: META_APP_SECRET
+        sync: false
+      - key: META_CONFIG_ID
+        sync: false
+      - key: WEBHOOK_VERIFY_TOKEN
+        sync: false
+      - key: SESSION_SECRET
+        sync: false

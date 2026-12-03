@@ -1,0 +1,23 @@
+{
+  "name": "instagram-automation-suite",
+  "version": "1.0.0",
+  "description": "Zero-AI Instagram Automation Suite (Comment-to-DM with Follow Verification & Dated-Folder Reel Publisher) built for Meta App Review using Instagram API with Instagram Login.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "publish-now": "node src/cli/publishNow.js",
+    "test:webhook": "node scripts/test-webhook.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.750.0",
+    "better-sqlite3": ">=11.8.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "node-cron": "^3.0.3"
+  }
+}

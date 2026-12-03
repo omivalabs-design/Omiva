@@ -1,0 +1,10 @@
+node_modules/
+.env
+data/
+*.db
+*.db-shm
+*.db-wal
+reels_queue/*/video.mp4
+reels_queue/*_POSTED/
+.DS_Store
+Thumbs.db
