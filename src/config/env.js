@@ -100,6 +100,7 @@ export function loadConfig() {
       process.env.COMMENT_POLL_INTERVAL_SECONDS,
       20
     ),
+    telegramChannelUrl: process.env.TELEGRAM_CHANNEL_URL || '',
     hostMode: (process.env.HOST_MODE || 'self').toLowerCase(),
     tempMediaTtlSeconds: parseIntSafe(process.env.TEMP_MEDIA_TTL_SECONDS, 900),
     r2: {

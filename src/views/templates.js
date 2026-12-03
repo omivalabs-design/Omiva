@@ -356,7 +356,7 @@ export function renderDashboardPage(config, account) {
             </div>
             <div class="field">
               <label for="wfPublicReply">Reply Variations (one per line or separated by <code>|</code>)</label>
-              <textarea id="wfPublicReply" rows="2" placeholder="Check your DM! Sent you a quick button.&#10;Just messaged you the details 👇" required></textarea>
+              <textarea id="wfPublicReply" rows="3" placeholder="Hey! Just slid into your DMs — check your inbox 💬✨&#10;Sent it right over! Open your DMs to grab the link 🙌&#10;All yours! Just dropped a quick message in your DMs 💌" required></textarea>
             </div>
           </div>
 
@@ -368,11 +368,11 @@ export function renderDashboardPage(config, account) {
             <div class="form-grid">
               <div class="field">
                 <label for="wfConsentPrompt">Consent Message</label>
-                <input id="wfConsentPrompt" type="text" value="Tap below and I will send your link right over 👇" required />
+                <input id="wfConsentPrompt" type="text" value="Hey there! 👋 So glad you stopped by — tap below and I'll send the link straight to you!" required />
               </div>
               <div class="field">
                 <label for="wfConsentBtnTitle">Quick Reply Button Label (max 20 chars)</label>
-                <input id="wfConsentBtnTitle" type="text" maxlength="20" value="Send me the link 👇" required />
+                <input id="wfConsentBtnTitle" type="text" maxlength="20" value="Yes, send it! 🙌" required />
               </div>
             </div>
           </div>
@@ -380,20 +380,24 @@ export function renderDashboardPage(config, account) {
           <div class="wf-step">
             <div class="wf-step-title">
               <span class="wf-step-num">4</span>
-              <span>Follow Gate &amp; Final CTA DM Delivery</span>
+              <span>Follow &amp; Telegram Gate → Final CTA DM Delivery</span>
             </div>
             <div class="form-grid">
               <div class="field">
-                <label for="wfDmSuccessText">DM Success Message</label>
-                <input id="wfDmSuccessText" type="text" placeholder="Thanks for following! Tap below to open:" required />
+                <label for="wfDmSuccessText">DM Success Message (shown after greeting)</label>
+                <input id="wfDmSuccessText" type="text" placeholder="Welcome in! Here's the link I promised you 👇" required />
               </div>
               <div class="field">
                 <label for="wfDmBtnTitle">DM CTA Button Label (max 20 chars)</label>
                 <input id="wfDmBtnTitle" type="text" maxlength="20" value="Open Link" required />
               </div>
-              <div class="field" style="grid-column: 1 / -1;">
+              <div class="field">
                 <label for="wfDmUrl">Destination Link URL</label>
                 <input id="wfDmUrl" type="url" placeholder="https://example.com/resource" required />
+              </div>
+              <div class="field">
+                <label for="wfTelegramUrl">Telegram Channel URL (optional CTA button)</label>
+                <input id="wfTelegramUrl" type="url" placeholder="https://t.me/yourchannel" />
               </div>
             </div>
             <div class="actions-row" style="margin-top: 10px; justify-content: space-between;">

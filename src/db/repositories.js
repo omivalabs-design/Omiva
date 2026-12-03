@@ -137,11 +137,11 @@ export function createRepositories(db) {
       INSERT INTO keyword_rules (
         media_id, name, keyword, match_mode, public_reply_text,
         consent_prompt_text, consent_button_title, dm_link_url,
-        dm_success_text, dm_button_title, require_follow, is_active
+        dm_success_text, dm_button_title, telegram_url, require_follow, is_active
       ) VALUES (
         @media_id, @name, @keyword, @match_mode, @public_reply_text,
         @consent_prompt_text, @consent_button_title, @dm_link_url,
-        @dm_success_text, @dm_button_title, @require_follow, @is_active
+        @dm_success_text, @dm_button_title, @telegram_url, @require_follow, @is_active
       )
     `),
     updateRule: db.prepare(`
@@ -156,6 +156,7 @@ export function createRepositories(db) {
           dm_link_url = @dm_link_url,
           dm_success_text = @dm_success_text,
           dm_button_title = @dm_button_title,
+          telegram_url = @telegram_url,
           require_follow = @require_follow,
           is_active = @is_active,
           updated_at = datetime('now')
@@ -368,10 +369,10 @@ export function createRepositories(db) {
           public_reply_text: String(data.public_reply_text).trim(),
           consent_prompt_text: data.consent_prompt_text
             ? String(data.consent_prompt_text).trim()
-            : 'Tap below and I will send your link right over 👇',
+            : "Hey there! 👋 So glad you stopped by — tap below and I'll send the link straight to you!",
           consent_button_title: (data.consent_button_title
             ? String(data.consent_button_title).trim()
-            : 'Send me the link 👇'
+            : 'Yes, send it! 🙌'
           ).slice(0, 20),
           dm_link_url: String(data.dm_link_url).trim(),
           dm_success_text: String(data.dm_success_text).trim(),
@@ -379,6 +380,9 @@ export function createRepositories(db) {
             ? String(data.dm_button_title).trim()
             : 'Open Link'
           ).slice(0, 20),
+          telegram_url: data.telegram_url
+            ? String(data.telegram_url).trim()
+            : '',
           require_follow: data.require_follow ? 1 : 0,
           is_active: data.is_active === false || data.is_active === 0 ? 0 : 1,
         };
@@ -434,6 +438,10 @@ export function createRepositories(db) {
             data.dm_button_title !== undefined
               ? String(data.dm_button_title).trim().slice(0, 20)
               : existing.dm_button_title,
+          telegram_url:
+            data.telegram_url !== undefined
+              ? String(data.telegram_url || '').trim()
+              : existing.telegram_url || '',
           require_follow:
             data.require_follow !== undefined
               ? data.require_follow

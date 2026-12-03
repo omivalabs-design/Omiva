@@ -72,11 +72,12 @@ export function initDatabase(dbPath) {
       keyword TEXT NOT NULL,
       match_mode TEXT NOT NULL DEFAULT 'contains',
       public_reply_text TEXT NOT NULL,
-      consent_prompt_text TEXT NOT NULL DEFAULT 'Tap below and I will send your link right over 👇',
-      consent_button_title TEXT NOT NULL DEFAULT 'Send me the link 👇',
+      consent_prompt_text TEXT NOT NULL DEFAULT 'Hey there! 👋 So glad you stopped by — tap below and I''ll send the link straight to you!',
+      consent_button_title TEXT NOT NULL DEFAULT 'Yes, send it! 🙌',
       dm_link_url TEXT NOT NULL,
       dm_success_text TEXT NOT NULL,
       dm_button_title TEXT NOT NULL DEFAULT 'Open Link',
+      telegram_url TEXT NOT NULL DEFAULT '',
       require_follow INTEGER NOT NULL DEFAULT 1,
       is_active INTEGER NOT NULL DEFAULT 1,
       comments_matched INTEGER NOT NULL DEFAULT 0,
@@ -163,6 +164,7 @@ export function initDatabase(dbPath) {
     'dm_button_title',
     "TEXT NOT NULL DEFAULT 'Open Link'"
   );
+  ensureColumn(db, 'keyword_rules', 'telegram_url', "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, 'keyword_rules', 'comments_matched', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn(db, 'keyword_rules', 'consent_taps', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn(db, 'keyword_rules', 'follow_checks_passed', 'INTEGER NOT NULL DEFAULT 0');

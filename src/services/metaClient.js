@@ -357,17 +357,41 @@ export function createMetaClient({
     },
 
     /**
-     * Send a DM asking the user to follow the business account first.
+     * Send a friendly DM asking the user to follow (and optionally join Telegram),
+     * with a Profile redirect button, optional Telegram button, and "I'm Following ✅" quick reply.
      */
     async sendFollowPromptDm({
       igUserId,
       recipientIgsid,
+      recipientUsername,
       businessUsername,
+      telegramUrl,
       ruleId,
       accessToken,
     }) {
       const cleanUsername = String(businessUsername || '').replace(/^@/, '');
       const profileUrl = `https://www.instagram.com/${encodeURIComponent(cleanUsername)}/`;
+      const greeting = recipientUsername ? `Hey @${recipientUsername}! 💛` : 'Hey there! 💛';
+      const cleanTgUrl = String(telegramUrl || '').trim();
+
+      const buttons = [
+        {
+          type: 'web_url',
+          url: profileUrl,
+          title: `Follow @${cleanUsername}`.slice(0, 20),
+        },
+      ];
+
+      let ctaText = `${greeting} Quick step before I unlock your link — follow @${cleanUsername} (and check out our Telegram channel in bio for bonus updates!).\n\nOnce done, tap "I'm Following ✅" below!`;
+      if (cleanTgUrl) {
+        buttons.push({
+          type: 'web_url',
+          url: cleanTgUrl,
+          title: 'Join Telegram ✈️',
+        });
+        ctaText = `${greeting} Before I unlock your link, please:\n1️⃣ Follow @${cleanUsername}\n2️⃣ Join our Telegram community for bonus drops & updates\n\nOnce you're in, tap "I'm Following ✅" below!`;
+      }
+
       const quickReplies = [
         {
           content_type: 'text',
@@ -387,14 +411,8 @@ export function createMetaClient({
                 type: 'template',
                 payload: {
                   template_type: 'button',
-                  text: `Please follow @${cleanUsername} first, then tap "I'm Following ✅" below to get your link!`,
-                  buttons: [
-                    {
-                      type: 'web_url',
-                      url: profileUrl,
-                      title: `Follow @${cleanUsername}`.slice(0, 20),
-                    },
-                  ],
+                  text: ctaText,
+                  buttons,
                 },
               },
               quick_replies: quickReplies,
@@ -403,13 +421,16 @@ export function createMetaClient({
         });
       } catch (err) {
         if (err instanceof MetaApiError && err.status === 400) {
+          const fallbackText = cleanTgUrl
+            ? `${greeting} Quick step before I unlock your link:\n• Follow @${cleanUsername}: ${profileUrl}\n• Join Telegram: ${cleanTgUrl}\n\nTap "I'm Following ✅" below once done!`
+            : `${greeting} Please follow @${cleanUsername} here:\n${profileUrl}\n\nTap "I'm Following ✅" below once done!`;
           return graphRequest(`/${encodeURIComponent(igUserId)}/messages`, {
             method: 'POST',
             accessToken,
             body: {
               recipient: { id: String(recipientIgsid) },
               message: {
-                text: `Please follow @${cleanUsername} here:\n${profileUrl}\n\nOnce you've followed, tap "I'm Following ✅" below!`,
+                text: fallbackText,
                 quick_replies: quickReplies,
               },
             },

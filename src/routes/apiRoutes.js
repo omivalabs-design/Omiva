@@ -110,6 +110,7 @@ export function createApiRoutes({
       dm_link_url,
       dm_success_text,
       dm_button_title,
+      telegram_url,
       require_follow,
       is_active,
     } = req.body || {};
@@ -123,8 +124,9 @@ export function createApiRoutes({
 
     try {
       new URL(String(dm_link_url));
+      if (telegram_url) new URL(String(telegram_url));
     } catch {
-      return res.status(400).json({ error: 'dm_link_url must be a valid URL.' });
+      return res.status(400).json({ error: 'URLs must be valid (https://...).' });
     }
 
     const created = repos.rules.create({
@@ -138,6 +140,7 @@ export function createApiRoutes({
       dm_link_url,
       dm_success_text,
       dm_button_title,
+      telegram_url,
       require_follow: require_follow !== false,
       is_active: is_active !== false,
     });
@@ -145,7 +148,7 @@ export function createApiRoutes({
   });
 
   router.put('/rules/:id', (req, res) => {
-    const { dm_link_url } = req.body || {};
+    const { dm_link_url, telegram_url } = req.body || {};
     if (dm_link_url !== undefined) {
       try {
         new URL(String(dm_link_url));
@@ -153,6 +156,15 @@ export function createApiRoutes({
         return res
           .status(400)
           .json({ error: 'dm_link_url must be a valid URL.' });
+      }
+    }
+    if (telegram_url) {
+      try {
+        new URL(String(telegram_url));
+      } catch {
+        return res
+          .status(400)
+          .json({ error: 'telegram_url must be a valid URL.' });
       }
     }
 
@@ -185,6 +197,7 @@ export function createApiRoutes({
       dm_link_url: source.dm_link_url,
       dm_success_text: source.dm_success_text,
       dm_button_title: source.dm_button_title,
+      telegram_url: source.telegram_url,
       require_follow: Boolean(source.require_follow),
       is_active: true,
     });

@@ -314,12 +314,14 @@ function openWorkflowModal({ rule = null, mediaId = '' } = {}) {
     document.getElementById('wfMatchMode').value = rule.match_mode || 'contains';
     document.getElementById('wfPublicReply').value = rule.public_reply_text || '';
     document.getElementById('wfConsentPrompt').value =
-      rule.consent_prompt_text || 'Tap below and I will send your link right over 👇';
+      rule.consent_prompt_text ||
+      "Hey there! 👋 So glad you stopped by — tap below and I'll send the link straight to you!";
     document.getElementById('wfConsentBtnTitle').value =
-      rule.consent_button_title || 'Send me the link 👇';
+      rule.consent_button_title || 'Yes, send it! 🙌';
     document.getElementById('wfDmSuccessText').value = rule.dm_success_text || '';
     document.getElementById('wfDmBtnTitle').value = rule.dm_button_title || 'Open Link';
     document.getElementById('wfDmUrl').value = rule.dm_link_url || '';
+    document.getElementById('wfTelegramUrl').value = rule.telegram_url || '';
     document.getElementById('wfRequireFollow').checked = Boolean(rule.require_follow);
     document.getElementById('wfIsActive').checked = Boolean(rule.is_active);
     document.getElementById('wfSubmitBtn').textContent = `Update Workflow #${rule.id}`;
@@ -336,13 +338,14 @@ function openWorkflowModal({ rule = null, mediaId = '' } = {}) {
     document.getElementById('wfMediaSelect').value = mediaId || '';
     document.getElementById('wfMatchMode').value = 'contains';
     document.getElementById('wfPublicReply').value =
-      'Check your DMs! Sent you a quick button 👇\nJust messaged you the link!';
+      'Hey! Just slid into your DMs — check your inbox 💬✨\nSent it right over! Open your DMs to grab the link 🙌\nAll yours! Just dropped a quick message in your DMs 💌';
     document.getElementById('wfConsentPrompt').value =
-      'Tap below and I will send your link right over 👇';
-    document.getElementById('wfConsentBtnTitle').value = 'Send me the link 👇';
+      "Hey there! 👋 So glad you stopped by — tap below and I'll send the link straight to you!";
+    document.getElementById('wfConsentBtnTitle').value = 'Yes, send it! 🙌';
     document.getElementById('wfDmSuccessText').value =
-      'Thanks for following! Tap the button below to access your link:';
+      "Welcome in! Here's the link I promised you 👇";
     document.getElementById('wfDmBtnTitle').value = 'Open Link';
+    document.getElementById('wfTelegramUrl').value = '';
     document.getElementById('wfRequireFollow').checked = true;
     document.getElementById('wfIsActive').checked = true;
     document.getElementById('wfSubmitBtn').textContent = 'Save Connected Workflow';
@@ -568,6 +571,7 @@ function setupEventListeners() {
       dm_success_text: document.getElementById('wfDmSuccessText').value.trim(),
       dm_button_title: document.getElementById('wfDmBtnTitle').value.trim(),
       dm_link_url: document.getElementById('wfDmUrl').value.trim(),
+      telegram_url: document.getElementById('wfTelegramUrl').value.trim(),
       require_follow: document.getElementById('wfRequireFollow').checked,
       is_active: document.getElementById('wfIsActive').checked,
     };

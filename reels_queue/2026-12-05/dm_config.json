@@ -1,7 +1,7 @@
 {
   "keyword": "LINK",
   "dm_link_url": "https://example.com/resource-pack",
-  "public_reply_text": "Check your DMs! Just sent you a quick button to grab the link.",
-  "dm_success_text": "Thanks for following! Here is your direct link:",
+  "public_reply_text": "Hey! Just slid into your DMs — check your inbox 💬✨ | Sent it right over! Open your DMs to grab the link 🙌",
+  "dm_success_text": "Welcome in! Here's the direct resource link I promised you 👇",
   "require_follow": true
 }

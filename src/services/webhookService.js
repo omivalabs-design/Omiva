@@ -166,8 +166,8 @@ export function createWebhookService({ config, repos, metaClient }) {
         commentId,
         text:
           rule.consent_prompt_text ||
-          'Tap below and I will send your link right over 👇',
-        quickReplyTitle: (rule.consent_button_title || 'Send me the link 👇').slice(
+          "Hey there! 👋 So glad you stopped by — tap below and I'll send the link straight to you!",
+        quickReplyTitle: (rule.consent_button_title || 'Yes, send it! 🙌').slice(
           0,
           20
         ),
@@ -324,10 +324,17 @@ export function createWebhookService({ config, repos, metaClient }) {
       }
 
       if (isFollowing) {
+        const who = senderUsername ? `@${senderUsername}` : 'friend';
+        const greetingPrefix =
+          intent === 'VERIFY_FOLLOW'
+            ? `Hey ${who}! 🎉 Awesome, you're verified! `
+            : `Hey ${who}! 👋 `;
+        const dmBodyText = `${greetingPrefix}${rule.dm_success_text}`;
+
         const dmRes = await metaClient.sendLinkCtaDm({
           igUserId: account.ig_user_id,
           recipientIgsid: senderId,
-          text: rule.dm_success_text,
+          text: dmBodyText,
           buttonTitle: rule.dm_button_title || 'Open Link',
           url: rule.dm_link_url,
           accessToken: account.access_token,
@@ -360,7 +367,9 @@ export function createWebhookService({ config, repos, metaClient }) {
         const promptRes = await metaClient.sendFollowPromptDm({
           igUserId: account.ig_user_id,
           recipientIgsid: senderId,
+          recipientUsername: senderUsername,
           businessUsername: account.username,
+          telegramUrl: rule.telegram_url || config.telegramChannelUrl || '',
           ruleId: rule.id,
           accessToken: account.access_token,
         });
